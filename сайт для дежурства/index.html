@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мониторинг нарушений в школе</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    
+    <!-- Экран авторизации -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">📚 Школьный мониторинг</h1>
+                <p class="text-gray-600" data-lang="authSubtitle">Система учета нарушений</p>
+            </div>
+
+            <!-- Форма входа -->
+            <div id="loginForm">
+                <h2 class="text-xl font-bold text-gray-800 mb-4" data-lang="loginTitle">Вход в систему</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="firstName">Имя</label>
+                        <input type="text" id="loginFirstName" placeholder="Введите имя" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="lastName">Фамилия</label>
+                        <input type="text" id="loginLastName" placeholder="Введите фамилию" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button onclick="login()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">
+                        <span data-lang="loginButton">Войти</span>
+                    </button>
+                    <button onclick="showRegisterForm()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                        <span data-lang="registerButton">Регистрация</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Форма регистрации -->
+            <div id="registerForm" style="display: none;">
+                <h2 class="text-xl font-bold text-gray-800 mb-4" data-lang="registerTitle">Регистрация учителя</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="firstName">Имя</label>
+                        <input type="text" id="regFirstName" placeholder="Введите имя" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="lastName">Фамилия</label>
+                        <input type="text" id="regLastName" placeholder="Введите фамилию" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="teacherCode">Код учителя</label>
+                        <input type="password" id="teacherCode" placeholder="Введите код подтверждения" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button onclick="register()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        <span data-lang="registerConfirm">Зарегистрироваться</span>
+                    </button>
+                    <button onclick="showLoginForm()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                        <span data-lang="backToLogin">Назад к входу</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основное приложение -->
+    <div id="mainApp" style="display: none;" class="p-4 md:p-6">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Заголовок с информацией о пользователе -->
+            <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="flex-1">
+                        <h1 class="text-2xl md:text-4xl font-bold text-gray-800 mb-2" data-lang="title">📚 Мониторинг нарушений в школе</h1>
+                        <p class="text-sm md:text-base text-gray-600">
+                            <span data-lang="welcomeUser">Пользователь:</span> 
+                            <span class="font-semibold" id="currentUserName"></span>
+                        </p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <div class="flex gap-1 bg-gray-100 rounded-lg p-1">
+                            <button onclick="changeLang('ru')" id="langRu" class="lang-btn px-3 py-1 rounded font-medium text-sm">RU</button>
+                            <button onclick="changeLang('kz')" id="langKz" class="lang-btn px-3 py-1 rounded font-medium text-sm">KZ</button>
+                        </div>
+                        <select id="yearSelect" class="px-3 md:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 font-medium text-sm"></select>
+                        <button onclick="exportToCSV()" class="flex items-center gap-2 bg-green-600 text-white px-3 md:px-4 py-2 rounded-lg font-medium hover:bg-green-700 transition-colors text-sm">
+                            <span data-lang="export">📥 Экспорт CSV</span>
+                        </button>
+                        <button onclick="exportToExcel()" class="flex items-center gap-2 bg-blue-600 text-white px-3 md:px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm">
+                            <span data-lang="exportExcel">📊 Экспорт Excel</span>
+                        </button>
+                        <button onclick="logout()" class="flex items-center gap-2 bg-red-600 text-white px-3 md:px-4 py-2 rounded-lg font-medium hover:bg-red-700 transition-colors text-sm">
+                            <span data-lang="logout">🚪 Выход</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистические карточки -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm md:text-base text-gray-600 font-medium" data-lang="totalStudentsLabel">Всего учеников</h3>
+                        <span class="text-xl md:text-2xl">👥</span>
+                    </div>
+                    <p class="text-3xl md:text-4xl font-bold text-gray-800" id="totalStudents">105</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm md:text-base text-gray-600 font-medium"><span data-lang="violationsIn">Нарушений в</span> <span id="currentYear"></span></h3>
+                        <span class="text-xl md:text-2xl">⚠️</span>
+                    </div>
+                    <p class="text-3xl md:text-4xl font-bold text-gray-800" id="totalViolations">0</p>
+                    <p class="text-xs md:text-sm text-gray-500 mt-1"><span data-lang="allTime">Всего за все время:</span> <span id="allTimeViolations">0</span></p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm md:text-base text-gray-600 font-medium" data-lang="percentageLabel">Процент нарушителей</h3>
+                        <span class="text-xl md:text-2xl">📊</span>
+                    </div>
+                    <p class="text-3xl md:text-4xl font-bold" id="percentage">0%</p>
+                    <p class="text-xs md:text-sm text-gray-500 mt-1" id="percentageDetails">0 <span data-lang="outOf">из</span> 105 <span data-lang="students">учеников</span></p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm md:text-base text-gray-600 font-medium" data-lang="avgPerStudent">Среднее на ученика</h3>
+                        <span class="text-xl md:text-2xl">📈</span>
+                    </div>
+                    <p class="text-3xl md:text-4xl font-bold text-purple-600" id="avgViolations">0</p>
+                    <p class="text-xs md:text-sm text-gray-500 mt-1"><span data-lang="median">Медиана:</span> <span id="medianViolations">0</span></p>
+                </div>
+            </div>
+
+            <!-- Математическая статистика -->
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4">🔢 <span data-lang="mathStats">Математическая статистика</span></h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="mathStatsContainer"></div>
+            </div>
+
+            <!-- Поиск ученика -->
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4" data-lang="searchTitle">🔍 Поиск статистики по ученику</h2>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="searchInput" data-lang-placeholder="searchPlaceholder" placeholder="Введите имя ученика" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    <button onclick="showStudentStats()" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors whitespace-nowrap">
+                        <span data-lang="showStats">Показать статистику</span>
+                    </button>
+                </div>
+                <div id="studentStatsContainer" class="mt-6"></div>
+            </div>
+
+            <!-- График по месяцам -->
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="monthlyChart">📅 Динамика нарушений по месяцам</span> (<span id="chartYear"></span>)</h2>
+                <div id="monthlyChart" class="flex items-end justify-between h-48 gap-1 md:gap-2"></div>
+            </div>
+
+            <!-- Тренд и прогноз -->
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="trendChart">📈 Тренд и прогноз</span> (<span class="trendYear"></span>)</h2>
+                <div id="trendChart" class="w-full overflow-x-auto" style="min-height: 250px;"></div>
+                <div id="trendStats" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Круговая диаграмма и Топ-5 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="pieChart">🥧 Круговая диаграмма</span> (<span class="pieYear"></span>)</h2>
+                    <div id="pieChart" class="flex flex-col items-center"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="topViolators">🏆 Топ-5 нарушителей</span> (<span class="topYear"></span>)</h2>
+                    <div id="topViolators"></div>
+                </div>
+            </div>
+
+            <!-- Форма добавления и статистика -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4" data-lang="addViolation">⏰ Добавить нарушение</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="studentName">Имя ученика</label>
+                            <input type="text" id="studentName" data-lang-placeholder="studentNamePlaceholder" placeholder="Введите имя" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="violationType">Тип нарушения</label>
+                            <select id="violationType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                <option data-lang="viol1">Опоздание</option>
+                                <option data-lang="viol2">Прогул</option>
+                                <option data-lang="viol3">Нарушение дисциплины</option>
+                                <option data-lang="viol4">Невыполнение ДЗ</option>
+                                <option data-lang="viol5">Нарушение формы</option>
+                                <option data-lang="viol6">Использование телефона</option>
+                                <option data-lang="viol7">Другое</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="date">Дата</label>
+                                <input type="date" id="violationDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" data-lang="time">Время</label>
+                                <input type="time" id="violationTime" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <button onclick="addViolation()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">
+                            <span data-lang="addButton">Добавить нарушение</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="typeStats">📋 Статистика по типам</span> (<span class="statsYear"></span>)</h2>
+                    <div id="typeStats"></div>
+                </div>
+            </div>
+
+            <!-- Корреляционная матрица -->
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="correlationMatrix">🔗 Корреляция: день недели vs тип нарушения</span> (<span class="corrYear"></span>)</h2>
+                <div id="correlationMatrix" class="overflow-x-auto"></div>
+            </div>
+
+            <!-- История нарушений -->
+            <div class="bg-white rounded-xl shadow-lg p-4 md:p-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4"><span data-lang="history">📜 История нарушений</span> (<span class="historyYear"></span>)</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-gray-200">
+                                <th class="text-left py-3 px-2 md:px-4 font-semibold text-gray-700 text-sm" data-lang="date">Дата</th>
+                                <th class="text-left py-3 px-2 md:px-4 font-semibold text-gray-700 text-sm" data-lang="time">Время</th>
+                                <th class="text-left py-3 px-2 md:px-4 font-semibold text-gray-700 text-sm" data-lang="studentName">Ученик</th>
+                                <th class="text-left py-3 px-2 md:px-4 font-semibold text-gray-700 text-sm" data-lang="violationType">Тип нарушения</th>
+                                <th class="text-left py-3 px-2 md:px-4 font-semibold text-gray-700 text-sm" data-lang="addedBy">Добавил</th>
+                                <th class="text-right py-3 px-2 md:px-4 font-semibold text-gray-700 text-sm" data-lang="action">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="stats.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
